@@ -1,0 +1,28 @@
+// Shared build settings for every configuration.
+#include "Version.xcconfig"
+
+PRODUCT_NAME = Prismatica
+PRODUCT_BUNDLE_IDENTIFIER = com.macloving.prismatica
+MACOSX_DEPLOYMENT_TARGET = 26.1
+SDKROOT = macosx
+
+// Apple silicon only.
+ARCHS = arm64
+EXCLUDED_ARCHS = x86_64
+
+SWIFT_VERSION = 6.0
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES
+
+// Direct distribution: Developer ID, hardened runtime, notarized. No App Sandbox.
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_APP_SANDBOX = NO
+CODE_SIGN_ENTITLEMENTS = Resources/Prismatica.entitlements
+DEAD_CODE_STRIPPING = YES
+ENABLE_MODULE_VERIFIER = NO
+INFOPLIST_FILE = Resources/Info.plist
+GENERATE_INFOPLIST_FILE = NO
+COMBINE_HIDPI_IMAGES = YES
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic

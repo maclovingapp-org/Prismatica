@@ -1,0 +1,11 @@
+.build/
+dist/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+.DS_Store
+/Package.resolved
+.build-*/
+Resources/AppIcon-1024.png
+
+.build-xcode/
+graphify-out/

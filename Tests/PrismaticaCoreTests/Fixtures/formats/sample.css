@@ -1,0 +1,11 @@
+/* Brand colors */
+:root {
+  --brand-primary: #264653;
+  --brand-secondary: rgb(42, 157, 143);
+  --brand-accent: hsl(43, 74%, 66%); /* Saffron */
+  --brand-sandy-brown: oklch(77.7% 0.121 58.6);
+  --brand-vivid-red: color(display-p3 0.95 0.2 0.15);
+  --brand-spacing: 4px;
+  --brand-z-index: 100;
+  --brand-link: var(--brand-primary);
+}

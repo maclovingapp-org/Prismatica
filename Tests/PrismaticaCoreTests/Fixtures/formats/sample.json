@@ -1,0 +1,47 @@
+{
+  "name": "Harbor Lights",
+  "colorSpace": "display-p3",
+  "generator": "Prismatica",
+  "version": 1,
+  "colors": [
+    {
+      "token": "color-background",
+      "name": "Fog",
+      "role": "background",
+      "hex": "#F4F1EA",
+      "alpha": 1,
+      "srgb": [0.9569, 0.9451, 0.9176],
+      "displayP3": [0.9551, 0.9454, 0.9214],
+      "oklch": { "l": 0.9604, "c": 0.0104, "h": 84.6 },
+      "gamut": "srgb",
+      "$type": "color",
+      "$value": "color(display-p3 0.9551 0.9454 0.9214)"
+    },
+    {
+      "token": "color-primary",
+      "name": "Signal Red",
+      "role": "primary",
+      "hex": "#FF1A00",
+      "alpha": 1,
+      "srgb": [1, 0.102, 0],
+      "displayP3": [0.95, 0.2, 0.1],
+      "oklch": { "l": 0.64, "c": 0.26, "h": 32 },
+      "gamut": "display-p3",
+      "$type": "color",
+      "$value": "color(display-p3 0.95 0.2 0.1)"
+    },
+    {
+      "token": "color-glass",
+      "name": "Glass",
+      "role": null,
+      "hex": "#26465380",
+      "alpha": 0.502,
+      "srgb": [0.149, 0.2745, 0.3255],
+      "displayP3": [0.1686, 0.2706, 0.3216],
+      "oklch": { "l": 0.3797, "c": 0.0448, "h": 222.6 },
+      "gamut": "srgb",
+      "$type": "color",
+      "$value": "#26465380"
+    }
+  ]
+}

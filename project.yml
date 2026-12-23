@@ -1,0 +1,57 @@
+# XcodeGen definition — the source of truth for Prismatica.xcodeproj.
+# Regenerate with: xcodegen generate
+name: Prismatica
+options:
+  bundleIdPrefix: com.macloving
+  deploymentTarget:
+    macOS: "26.1"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  defaultConfig: Release
+configs:
+  Debug: debug
+  Release: release
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+packages:
+  Prismatica:
+    path: .
+  MaclovingKit:
+    url: https://github.com/maclovingapp-org/macloving-kit
+    from: 1.0.0
+targets:
+  Prismatica:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Prismatica
+      - path: Resources/AppIcon.icns
+        buildPhase: resources
+    dependencies:
+      - package: Prismatica
+        product: ColorEngine
+      - package: Prismatica
+        product: PrismaticaCore
+      - package: MaclovingKit
+        product: MaclovingKit
+      - package: MaclovingKit
+        product: MaclovingOnboarding
+    configFiles:
+      Debug: Config/Debug.xcconfig
+      Release: Config/Release.xcconfig
+schemes:
+  Prismatica:
+    build:
+      targets:
+        Prismatica: all
+      # Sparkle and the Swift back-deployment libraries ship Universal. Runs after Xcode has copied the
+      # Swift libraries and signed the app (also for archives).
+      postActions:
+        - name: Thin embedded frameworks to arm64
+          script: '"$SRCROOT/script/thin-frameworks.sh"'
+          settingsTarget: Prismatica
+    run:
+      config: Debug
+    archive:
+      config: Release

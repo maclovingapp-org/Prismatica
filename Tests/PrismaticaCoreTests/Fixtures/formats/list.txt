@@ -1,0 +1,8 @@
+// Colors for the spring campaign
+Deep Sea: #264653
+#2A9D8F Persian Green
+Saffron #E9C46A
+- rgb(244, 162, 97) Sandy Brown
+hsl(12, 76%, 61%)
+
+f4a261
