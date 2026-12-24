@@ -219,6 +219,9 @@ public enum ColorNaming {
         ("Slate", 0x5A6472),
         ("Steel", 0x7A8794),
         ("Glacier", 0xCFE4EE),
+        ("Dusty Teal", 0x7AAEB5),
+        ("Powder Teal", 0xA6CFD3),
+        ("Slate Teal", 0x52808A),
         ("Ice", 0xE8F3F7),
         ("Sky Wash", 0xBFE0F5),
         ("Azure Ray", 0x3B8FE6),
@@ -242,12 +245,46 @@ public enum ColorNaming {
         Entry(name: name, color: ColorValue(r8: Int((hex >> 16) & 0xFF), g8: Int((hex >> 8) & 0xFF), b8: Int(hex & 0xFF)))
     }
 
+    /// Below this chroma an entry is a neutral name: a gray, white or black.
+    public static let neutralEntryChroma = 0.012
+
     /// The closest named color.
     public static func name(for color: ColorValue) -> String {
-        nearest(to: color, count: 1).first?.name ?? color.hex
+        candidates(for: color).min { $0.color.distance(to: color) < $1.color.distance(to: color) }?.name ?? color.hex
     }
 
+    /// The closest named colors, nearest first. A color with visible chroma
+    /// (`OKLCH.nearNeutralThreshold` or more) never gets a neutral name, even
+    /// when a gray is numerically closer: people name a tinted color by its hue.
+    /// A clearly colored one gets a name of about its own hue, and a gray gets no
+    /// strongly tinted name.
     public static func nearest(to color: ColorValue, count: Int) -> [Entry] {
-        Array(entries.sorted { $0.color.distance(to: color) < $1.color.distance(to: color) }.prefix(count))
+        Array(candidates(for: color).sorted { $0.color.distance(to: color) < $1.color.distance(to: color) }.prefix(count))
     }
+
+    private static let tintedEntries = entries.filter { $0.color.oklch.c >= neutralEntryChroma }
+    private static let nearNeutralEntries = entries.filter { $0.color.oklch.c < OKLCH.nearNeutralThreshold }
+
+    /// Above this chroma people see which hue a color has, however dark it is.
+    static let clearHueChroma = 0.05
+    /// A name further around the wheel than this is another color: a dark green isn't "Espresso".
+    static let largestHueDifference = 45.0
+
+    private static func candidates(for color: ColorValue) -> [Entry] {
+        let lch = color.oklch
+        if lch.c < neutralEntryChroma { return nearNeutralEntries }
+        guard lch.c >= OKLCH.nearNeutralThreshold else { return entries }
+        guard lch.c >= clearHueChroma else { return tintedEntries }
+        let sameHue = tintedEntries.filter { entry in
+            let turn = abs(entry.color.oklch.h - lch.h).truncatingRemainder(dividingBy: 360)
+            return min(turn, 360 - turn) <= largestHueDifference
+        }
+        return sameHue.isEmpty ? tintedEntries : sameHue
+    }
+
+    /// Lowercase and without spaces, for finding a color by its name.
+    private static let byCompactName = Dictionary(entries.map { ($0.name.lowercased().replacingOccurrences(of: " ", with: ""), $0) },
+                                                  uniquingKeysWith: { first, _ in first })
+
+    public static func entry(compactName: String) -> Entry? { byCompactName[compactName] }
 }

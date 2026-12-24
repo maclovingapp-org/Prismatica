@@ -76,6 +76,18 @@ public struct OKLab: Hashable, Sendable, Codable {
         if h < 0 { h += 360 }
         return OKLCH(l: l, c: c, h: c < OKLCH.achromaticThreshold ? 0 : h)
     }
+
+    /// Far beyond any real color. Imported files can state numbers that overflow in the conversions, and
+    /// infinity or NaN can't be turned into 8-bit channels.
+    private static let limit = 8.0
+
+    @inline(__always)
+    var isUsable: Bool { abs(l) <= Self.limit && abs(a) <= Self.limit && abs(b) <= Self.limit }
+
+    var limited: OKLab {
+        func bound(_ value: Double) -> Double { value.isNaN ? 0 : min(Self.limit, max(-Self.limit, value)) }
+        return OKLab(l: bound(l), a: bound(a), b: bound(b))
+    }
 }
 
 /// OKLCH: polar OKLab. Hue in degrees [0, 360).

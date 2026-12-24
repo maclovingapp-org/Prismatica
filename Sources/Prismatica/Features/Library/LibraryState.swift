@@ -125,15 +125,15 @@ final class LibraryState {
                 .sorted { PaletteSimilarity.distance($0.colors, ref.colors) < PaletteSimilarity.distance($1.colors, ref.colors) }
             return result
         }
-        result.sort { a, b in
-            let ordered: Bool
-            switch sort {
-            case .updated: ordered = a.updatedAt > b.updatedAt
-            case .created: ordered = a.createdAt > b.createdAt
-            case .name: ordered = a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-            case .colorCount: ordered = a.swatches.count > b.swatches.count
+        result.sort { first, second in
+            // Swapped, not negated: palettes that are equal must not each come before the other.
+            let (a, b) = ascending ? (second, first) : (first, second)
+            return switch sort {
+            case .updated: a.updatedAt > b.updatedAt
+            case .created: a.createdAt > b.createdAt
+            case .name: a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+            case .colorCount: a.swatches.count > b.swatches.count
             }
-            return ascending ? !ordered : ordered
         }
         return result
     }

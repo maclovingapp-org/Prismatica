@@ -371,9 +371,13 @@ final class WorkspaceModel {
         for (i, s) in palette.swatches.enumerated() { locks[i] = s.color }
         let request = makeRequest(seed: seedStream.next(), size: target, lockOverride: locks)
         generationTask?.cancel()
+        // The task that would have turned this off was just cancelled.
+        isGenerating = false
         generationTask = Task { [weak self] in
             guard let result = try? await GenerationService.generate(request), !Task.isCancelled, let self else { return }
             self.perform("Change Palette Size") { doc in
+                // Colors may have been added by hand while these were being made.
+                guard doc.swatches.count < result.colors.count else { return }
                 for i in doc.swatches.count..<result.colors.count {
                     doc.swatches.append(Swatch(color: result.colors[i], role: result.roles?[i]))
                 }

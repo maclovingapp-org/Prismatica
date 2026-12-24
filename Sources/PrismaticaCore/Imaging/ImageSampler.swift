@@ -7,18 +7,21 @@ import ColorEngine
 public enum ImageLoadError: LocalizedError, Equatable {
     case unreadable(String)
     case unsupported(String)
+    case tooLarge(String)
     case empty
 
     public var errorDescription: String? {
         switch self {
         case .unreadable(let name): "“\(name)” couldn’t be opened as an image."
         case .unsupported(let name): "“\(name)” is in a format Image I/O can’t decode."
+        case .tooLarge(let name): "“\(name)” has too many pixels to open."
         case .empty: "The image has no visible pixels to sample."
         }
     }
 
     public var recoverySuggestion: String? {
         switch self {
+        case .tooLarge: "Make a smaller copy and open that."
         case .unreadable, .unsupported: "Try a PNG, JPEG, HEIC, TIFF or GIF file."
         case .empty: "Fully transparent images have no colors to extract."
         }
@@ -77,6 +80,7 @@ public struct LoadedImage: @unchecked Sendable {
 /// by Core Graphics during that draw.
 public enum ImageSampler {
     public static let displayDimension = 2048
+    public static let maximumPixels = 600_000_000
 
     public static func load(url: URL) throws -> LoadedImage {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
@@ -102,6 +106,9 @@ public enum ImageSampler {
         let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         var width = props?[kCGImagePropertyPixelWidth] as? Int ?? 0
         var height = props?[kCGImagePropertyPixelHeight] as? Int ?? 0
+        // Some formats are decoded whole before they're made smaller, at 4 bytes a pixel or more.
+        let (pixels, overflow) = width.multipliedReportingOverflow(by: height)
+        guard !overflow, pixels <= maximumPixels else { throw ImageLoadError.tooLarge(name) }
         if let orientation = props?[kCGImagePropertyOrientation] as? UInt32, orientation >= 5 {
             swap(&width, &height)
         }

@@ -48,6 +48,18 @@ public enum PaletteImporter {
     /// Detects the format from the filename extension and content sniffing
     /// ("ASEF" magic, "GIMP Palette" header, JSON, CSS custom properties,
     /// links, plain lists).
+    /// Palette files are a few KB. Anything much larger is something else, dropped by mistake.
+    public static let maximumFileSize = 20_000_000
+
+    public static func importPalettes(contentsOf url: URL) throws -> [PaletteDocument] {
+        // A link dragged from a browser can hold the colors itself. The app never fetches what it points to.
+        guard url.isFileURL else { return try importText(url.absoluteString) }
+        if let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maximumFileSize {
+            throw ImportError.unreadable("It’s too large to be a palette.")
+        }
+        return try importPalettes(from: Data(contentsOf: url), filename: url.lastPathComponent)
+    }
+
     public static func importPalettes(from data: Data, filename: String?) throws -> [PaletteDocument] {
         guard !data.isEmpty else { throw ImportError.empty }
         let ext = filename.map { ($0 as NSString).pathExtension.lowercased() } ?? ""

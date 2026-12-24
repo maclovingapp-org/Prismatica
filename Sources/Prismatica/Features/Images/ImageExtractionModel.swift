@@ -38,6 +38,11 @@ final class ImageExtractionModel {
     // MARK: Loading
 
     func load(url: URL) {
+        // Image I/O would download a link dragged from a browser, and Prismatica works offline.
+        guard url.isFileURL else {
+            errorMessage = "That’s a link. Save the image first, or copy it and paste it here."
+            return
+        }
         startLoading { try await ExtractionService.load(url: url) }
     }
 

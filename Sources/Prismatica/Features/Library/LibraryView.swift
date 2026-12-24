@@ -17,6 +17,7 @@ struct LibraryView: View {
         @Bindable var state = model.library
         let all = state.documents(from: records)
         let visible = state.filtered(all)
+        let actions = self.actions(for: all)
         VStack(spacing: 0) {
             FilterBar(state: state, allDocuments: all)
             Divider()
@@ -90,7 +91,7 @@ struct LibraryView: View {
         return n == 1 ? "Delete this palette?" : "Delete \(n) palettes?"
     }
 
-    private var actions: LibraryActions {
+    private func actions(for all: [PaletteDocument]) -> LibraryActions {
         LibraryActions(
             open: { doc in model.replacePalette(with: doc, linkTo: doc.id, actionName: "Open “\(doc.name)”") },
             duplicate: { doc in
@@ -117,8 +118,8 @@ struct LibraryView: View {
             delete: { ids in
                 if confirmDelete { state.pendingDeletion = ids } else { performDelete(ids) }
             },
-            projects: (try? services.library.allProjects()) ?? [],
-            collections: (try? services.library.allCollections()) ?? []
+            projects: Array(Set(all.compactMap(\.project).filter { !$0.isEmpty })).sorted(),
+            collections: Array(Set(all.compactMap(\.collection).filter { !$0.isEmpty })).sorted()
         )
     }
 
@@ -192,8 +193,7 @@ enum PaletteImportCoordinator {
             let accessing = url.startAccessingSecurityScopedResource()
             defer { if accessing { url.stopAccessingSecurityScopedResource() } }
             do {
-                let data = try Data(contentsOf: url)
-                let palettes = try PaletteImporter.importPalettes(from: data, filename: url.lastPathComponent)
+                let palettes = try PaletteImporter.importPalettes(contentsOf: url)
                 for palette in palettes { try library.save(palette) }
                 imported += palettes.count
             } catch {

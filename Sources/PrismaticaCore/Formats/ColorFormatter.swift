@@ -114,18 +114,19 @@ public enum ColorParser {
         }
         let compactName = lower.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "-", with: "")
         if compactName == "transparent" { return ColorValue.black.with(alpha: 0) }
-        if let entry = ColorNaming.entries.first(where: { $0.name.lowercased().replacingOccurrences(of: " ", with: "") == compactName }) {
+        if let entry = ColorNaming.entry(compactName: compactName) {
             return entry.color
         }
         throw ColorParseError.unrecognized(trimmed)
     }
 
+    private static let colorPattern = try! NSRegularExpression(
+        pattern: #"(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b)|((?:rgba?|hsla?|hsb|hsv|oklab|oklch|color)\([^)]*\))"#)
+
     /// All colors found in free text (hex codes and CSS color functions), in order.
     public static func findColors(in text: String) -> [ColorValue] {
-        let pattern = #"(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b)|((?:rgba?|hsla?|hsb|hsv|oklab|oklch|color)\([^)]*\))"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let ns = text as NSString
-        return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap {
+        return colorPattern.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap {
             try? parse(ns.substring(with: $0.range))
         }
     }

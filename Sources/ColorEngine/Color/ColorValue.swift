@@ -14,8 +14,8 @@ public struct ColorValue: Hashable, Sendable, Codable {
     public var authoredSpace: RGBSpace
 
     public init(lab: OKLab, alpha: Double = 1, authoredSpace: RGBSpace = .sRGB) {
-        self.lab = lab
-        self.alpha = ColorMath.clamp01(alpha)
+        self.lab = lab.isUsable ? lab : lab.limited
+        self.alpha = alpha.isNaN ? 1 : ColorMath.clamp01(alpha)
         self.authoredSpace = authoredSpace
     }
 
@@ -137,7 +137,7 @@ public struct ColorValue: Hashable, Sendable, Codable {
 
     public func with(alpha newAlpha: Double) -> ColorValue {
         var copy = self
-        copy.alpha = ColorMath.clamp01(newAlpha)
+        copy.alpha = newAlpha.isNaN ? 1 : ColorMath.clamp01(newAlpha)
         return copy
     }
 

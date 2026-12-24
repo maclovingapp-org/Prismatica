@@ -151,6 +151,35 @@ struct ColorNamingTests {
         #expect(ColorNaming.entries.count > 200)
     }
 
+    @Test("A muted teal gets a teal name, not a gray")
+    func mutedTeal() {
+        // Reported 2026-12-23: #7FB7BE was named "Dark Gray".
+        let name = ColorNaming.name(for: hex("#7FB7BE"))
+        #expect(name == "Dusty Teal")
+    }
+
+    @Test("Tinted colors never get a neutral name")
+    func tintedColorsAvoidGrays() {
+        let neutralNames = Set(ColorNaming.entries.filter { $0.color.oklch.c < ColorNaming.neutralEntryChroma }.map(\.name))
+        #expect(neutralNames.contains("Dark Gray") && neutralNames.contains("Gray") && neutralNames.contains("White"))
+        var checked = 0
+        for r in stride(from: 0, through: 255, by: 15) {
+            for g in stride(from: 0, through: 255, by: 15) {
+                for b in stride(from: 0, through: 255, by: 15) {
+                    let color = ColorValue(r8: r, g8: g, b8: b)
+                    guard color.oklch.c >= OKLCH.nearNeutralThreshold else { continue }
+                    checked += 1
+                    let name = ColorNaming.name(for: color)
+                    #expect(!neutralNames.contains(name), "\(color.hex) was named \(name)")
+                }
+            }
+        }
+        #expect(checked > 3000)
+        // Grays still get gray names.
+        #expect(ColorNaming.name(for: hex("#A9A9A9")) == "Dark Gray")
+        #expect(ColorNaming.name(for: hex("#ABACAA")) == "Dark Gray")
+    }
+
     @Test("Near misses and nearest lists")
     func nearMisses() {
         #expect(ColorNaming.name(for: hex("#FE0101")) == "Red")
